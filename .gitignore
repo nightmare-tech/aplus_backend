@@ -1,0 +1,30 @@
+# --- Secrets ---
+.env
+
+# --- Virtual Environment ---
+.venv/
+venv/
+env/
+__pycache__/
+
+# --- Python Bytecode and Caches ---
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- IDE / Editor specific files ---
+# Visual Studio Code
+.vscode/
+# PyCharm
+.idea/
+
+# --- Vercel ---
+# Vercel-specific configuration and build outputs
+.vercel/
+
+# --- Alembic ---
+*.db
