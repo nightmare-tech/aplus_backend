@@ -8,6 +8,10 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseUpload
 from fastapi import HTTPException, status
 import json
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 class GoogleDriveService:
     """
@@ -16,10 +20,11 @@ class GoogleDriveService:
     
     # OAuth 2.0 scopes for Google Drive
     SCOPES = [
-        'https://www.googleapis.com/auth/drive.file',  # Create and manage files
-        'https://www.googleapis.com/auth/drive.readonly',  # Read files
+        'openid',  # OpenID Connect
         'https://www.googleapis.com/auth/userinfo.email',  # Access user email
-        'https://www.googleapis.com/auth/userinfo.profile'  # Access user profile
+        'https://www.googleapis.com/auth/userinfo.profile',  # Access user profile
+        'https://www.googleapis.com/auth/drive.file',  # Create and manage files
+        'https://www.googleapis.com/auth/drive.readonly'  # Read files
     ]
     
     def __init__(self):
@@ -75,6 +80,11 @@ class GoogleDriveService:
         flow.redirect_uri = self.redirect_uri
         
         try:
+            print(f"Google OAuth Debug - Client ID: {self.client_id[:20]}...")
+            print(f"Google OAuth Debug - Redirect URI: {self.redirect_uri}")
+            print(f"Google OAuth Debug - Code: {code[:20]}...")
+            print(f"Google OAuth Debug - Scopes: {self.SCOPES}")
+            
             flow.fetch_token(code=code)
             credentials = flow.credentials
             
@@ -87,6 +97,8 @@ class GoogleDriveService:
                 'scopes': credentials.scopes
             }
         except Exception as e:
+            print(f"Google OAuth Error: {str(e)}")
+            print(f"Google OAuth Error Type: {type(e)}")
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Failed to exchange code for token: {str(e)}"

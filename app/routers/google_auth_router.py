@@ -3,10 +3,15 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 from typing import Dict, Any
 import json
+from pydantic import BaseModel
 
 from app import database, dependencies
 from app.services.google_drive_service import GoogleDriveService
 from app.models.user_model import User
+
+class GoogleCallbackRequest(BaseModel):
+    code: str
+    state: str = None
 
 router = APIRouter(
     prefix="/auth/google",
@@ -28,9 +33,39 @@ def authorize_google():
             detail=f"Failed to initiate Google OAuth: {str(e)}"
         )
 
+@router.get("/callback")
+def google_callback_get(
+    code: str = None,
+    error: str = None,
+    state: str = None
+):
+    """
+    Handle Google OAuth callback (GET request from Google)
+    Redirect to frontend with the authorization code
+    """
+    if error:
+        # Redirect to frontend with error
+        return RedirectResponse(
+            url=f"http://localhost:3000/auth/google/callback?error={error}",
+            status_code=302
+        )
+    
+    if not code:
+        # Redirect to frontend with error
+        return RedirectResponse(
+            url="http://localhost:3000/auth/google/callback?error=no_code",
+            status_code=302
+        )
+    
+    # Redirect to frontend with the code
+    return RedirectResponse(
+        url=f"http://localhost:3000/auth/google/callback?code={code}&state={state or ''}",
+        status_code=302
+    )
+
 @router.post("/callback")
 def google_callback(
-    code: str,
+    request_data: GoogleCallbackRequest,
     current_user: User = Depends(dependencies.get_current_user),
     db: Session = Depends(database.get_db)
 ):
@@ -38,6 +73,8 @@ def google_callback(
     Handle Google OAuth callback and store credentials
     """
     try:
+        code = request_data.code
+        
         google_service = GoogleDriveService()
         token_data = google_service.exchange_code_for_token(code)
         

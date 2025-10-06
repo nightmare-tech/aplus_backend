@@ -225,6 +225,97 @@ def create_assignment_for_class(
     db.refresh(db_assignment)
     return db_assignment
 
+
+@router.put("/{class_id}/assignments/{assignment_id}", response_model=assignment_schema.AssignmentOut)
+def update_assignment_for_class(
+    class_id: int,
+    assignment_id: int,
+    assignment_update: assignment_schema.AssignmentUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(dependencies.get_current_user)
+):
+    """
+    Update an assignment for a specific class.
+    - Admins or teachers of the class can update assignments.
+    """
+    # Check if class exists
+    db_class = db.query(models.Class).filter(models.Class.id == class_id).first()
+    if not db_class:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Class not found"
+        )
+
+    # Check if assignment exists and belongs to the class
+    db_assignment = db.query(models.Assignment).filter(
+        models.Assignment.id == assignment_id,
+        models.Assignment.class_id == class_id
+    ).first()
+    if not db_assignment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Assignment not found"
+        )
+
+    # Check permissions
+    if current_user.role != UserRole.admin and current_user not in db_class.teachers:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to update assignments for this class."
+        )
+
+    # Update assignment with provided data
+    update_data = assignment_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_assignment, field, value)
+
+    db.commit()
+    db.refresh(db_assignment)
+    return db_assignment
+
+
+@router.delete("/{class_id}/assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_assignment_for_class(
+    class_id: int,
+    assignment_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(dependencies.get_current_user)
+):
+    """
+    Delete an assignment for a specific class.
+    - Admins or teachers of the class can delete assignments.
+    """
+    # Check if class exists
+    db_class = db.query(models.Class).filter(models.Class.id == class_id).first()
+    if not db_class:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Class not found"
+        )
+
+    # Check if assignment exists and belongs to the class
+    db_assignment = db.query(models.Assignment).filter(
+        models.Assignment.id == assignment_id,
+        models.Assignment.class_id == class_id
+    ).first()
+    if not db_assignment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Assignment not found"
+        )
+
+    # Check permissions
+    if current_user.role != UserRole.admin and current_user not in db_class.teachers:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to delete assignments for this class."
+        )
+
+    db.delete(db_assignment)
+    db.commit()
+    return None
+
+
 @router.put("/{class_id}", response_model=class_schema.ClassOut)
 def update_class(
     class_id: int,

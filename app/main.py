@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+import os
 from .routers import auth_router, class_router, assignment_router, submission_router, announcement_router, study_material_router, watermark_router, upload_router, google_auth_router, google_drive_router
+
+# Load environment variables from .env file
+load_dotenv(dotenv_path=".env")
 
 app = FastAPI()
 
@@ -9,7 +14,10 @@ origins = [
     "http://localhost:5173", # Vite default port
     "http://127.0.0.1:3000",
     "http://127.0.0.1:5173",
-    # You can add your deployed frontend URL here later
+    # Production domains - replace with your actual domain
+    "https://yourdomain.com",
+    "https://www.yourdomain.com",
+    "https://app.yourdomain.com", # if using app subdomain
 ]
 
 app.add_middleware(
