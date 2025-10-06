@@ -36,8 +36,13 @@ def create_study_material(
             detail="You do not have permission to create study materials for this class."
         )
 
+    # Convert HttpUrl to string for database storage
+    material_data = material.model_dump()
+    if 'file_url' in material_data and hasattr(material_data['file_url'], '__str__'):
+        material_data['file_url'] = str(material_data['file_url'])
+    
     db_material = models.StudyMaterial(
-        **material.model_dump(),
+        **material_data,
         class_id=class_id,
         author_id=current_user.id
     )

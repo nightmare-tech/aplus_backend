@@ -41,3 +41,4 @@ class Class(Base):
     )
     assignments = relationship("Assignment", back_populates="owner_class")
     announcements = relationship("Announcement", back_populates="owner_class")
+    study_materials = relationship("StudyMaterial", back_populates="owner_class")

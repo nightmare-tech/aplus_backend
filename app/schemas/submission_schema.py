@@ -8,6 +8,7 @@ class SubmissionBase(BaseModel):
     file_id: str  # Google Drive file ID
     file_name: str
     file_url: HttpUrl # Pydantic will validate this is a valid URL
+    file_mime_type: str | None = None  # MIME type of the file
     notes: str | None = None
 
 # Schema for creating a new submission

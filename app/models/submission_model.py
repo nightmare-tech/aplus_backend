@@ -11,6 +11,7 @@ class Submission(Base):
     file_id = Column(String, nullable=False)
     file_name = Column(String, nullable=False)
     file_url = Column(String, nullable=False)  # Google Drive shareable link
+    file_mime_type = Column(String, nullable=True)  # MIME type of the file
     notes = Column(Text, nullable=True) # Optional notes from the student
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
     

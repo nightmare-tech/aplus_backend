@@ -14,6 +14,8 @@ origins = [
     "http://localhost:5173", # Vite default port
     "http://127.0.0.1:3000",
     "http://127.0.0.1:5173",
+    "http://127.0.0.1:8000", # Backend localhost
+    "http://localhost:8000", # Backend localhost
     # Production domains - replace with your actual domain
     "https://yourdomain.com",
     "https://www.yourdomain.com",

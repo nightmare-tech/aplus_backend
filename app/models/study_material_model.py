@@ -24,5 +24,5 @@ class StudyMaterial(Base):
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)  # Teacher who uploaded
 
     # SQLAlchemy relationships
-    owner_class = relationship("Class")
+    owner_class = relationship("Class", back_populates="study_materials")
     author = relationship("User")
