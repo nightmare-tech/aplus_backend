@@ -16,16 +16,21 @@ origins = [
     "http://127.0.0.1:5173",
     "http://127.0.0.1:8000", # Backend localhost
     "http://localhost:8000", # Backend localhost
-    # Production domains - replace with your actual domain
-    "https://yourdomain.com",
-    "https://www.yourdomain.com",
-    "https://app.yourdomain.com", # if using app subdomain
+    # Production domains
+    "https://aplussacademy.in",
+    "https://www.aplussacademy.in",
+    "https://aplusfrontend-kle49240n-nightmare-techs-projects.vercel.app", # Vercel URL
+    "https://aplusfrontend-82hf5iu70-nightmare-techs-projects.vercel.app",
+    "https://aplusfrontend-7nabemcsm-nightmare-techs-projects.vercel.app", # Latest Vercel URL
+    "https://aplus-backend-production.up.railway.app", # Railway URL
+    # Allow all Vercel preview URLs
+    "https://*.vercel.app",
 ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
+    allow_origins=["*"],  # Allow all origins for now
+    allow_credentials=False,  # Must be False when allow_origins is ["*"]
     allow_methods=["*"],
     allow_headers=["*"],
 )

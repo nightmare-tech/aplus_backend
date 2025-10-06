@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     """
     Application settings loaded from environment variables.
     """
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/leave_db")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/aplus_academy")
     TEST_DATABASE_URL: str = os.getenv("TEST_DATABASE_URL", "sqlite:///./test.db")
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "a_very_secret_key")
     JWT_ALGORITHM: str = "HS256"

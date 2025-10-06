@@ -311,6 +311,11 @@ def delete_assignment_for_class(
             detail="You do not have permission to delete assignments for this class."
         )
 
+    # Delete related submissions first
+    from app.models.submission_model import Submission
+    db.query(Submission).filter(Submission.assignment_id == assignment_id).delete()
+    
+    # Then delete the assignment
     db.delete(db_assignment)
     db.commit()
     return None
