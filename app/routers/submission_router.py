@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
+import secrets
+from datetime import datetime
 
 from app import database, models, dependencies
 from app.schemas import submission_schema
@@ -33,10 +35,33 @@ def create_submission(
             detail="You do not have permission to submit to this assignment."
         )
 
+    # Check if due date has passed and late submissions are not allowed
+    if assignment.due_date and datetime.now() > assignment.due_date and not assignment.allow_late_submissions:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Assignment due date has passed and late submissions are not allowed."
+        )
+
+    # Check if student has already submitted the maximum number of attempts
+    existing_submissions = db.query(models.Submission).filter(
+        models.Submission.assignment_id == assignment_id,
+        models.Submission.student_id == current_user.id
+    ).count()
+
+    if existing_submissions >= assignment.max_attempts:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Maximum number of submissions ({assignment.max_attempts}) reached for this assignment."
+        )
+
+    # Generate unique access token for security
+    access_token = secrets.token_urlsafe(32)
+
     db_submission = models.Submission(
         **submission.model_dump(),
         assignment_id=assignment_id,
-        student_id=current_user.id
+        student_id=current_user.id,
+        access_token=access_token
     )
     db.add(db_submission)
     db.commit()
@@ -68,3 +93,104 @@ def get_submissions_for_assignment(
         )
 
     return assignment.submissions
+
+@router.put("/{submission_id}/grade", response_model=submission_schema.SubmissionOut)
+def grade_submission(
+    submission_id: int,
+    grade_data: submission_schema.SubmissionGrade,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(dependencies.get_current_user)
+):
+    """
+    Grade a submission.
+    - Only admins or teachers of the class can grade submissions.
+    """
+    db_submission = db.query(models.Submission).filter(models.Submission.id == submission_id).first()
+    if not db_submission:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
+
+    assignment = db_submission.assignment
+    is_admin = current_user.role == UserRole.admin
+    is_teacher_of_class = (current_user.role == UserRole.teacher and assignment.owner_class in current_user.teaching_classes)
+
+    if not (is_admin or is_teacher_of_class):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to grade this submission."
+        )
+
+    # Update grading information
+    db_submission.grade = grade_data.grade
+    db_submission.feedback = grade_data.feedback
+    db_submission.graded_at = datetime.now()
+    db_submission.graded_by = current_user.id
+
+    db.commit()
+    db.refresh(db_submission)
+    return db_submission
+
+@router.get("/student/{student_id}/assignments/{assignment_id}", response_model=submission_schema.SubmissionOut)
+def get_student_submission(
+    student_id: int,
+    assignment_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(dependencies.get_current_user)
+):
+    """
+    Get a specific student's submission for an assignment.
+    - Students can only view their own submissions.
+    - Teachers and admins can view any student's submission.
+    """
+    assignment = db.query(models.Assignment).filter(models.Assignment.id == assignment_id).first()
+    if not assignment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
+
+    is_admin = current_user.role == UserRole.admin
+    is_teacher_of_class = (current_user.role == UserRole.teacher and assignment.owner_class in current_user.teaching_classes)
+    is_student_owning = (current_user.role == UserRole.student and current_user.id == student_id)
+
+    if not (is_admin or is_teacher_of_class or is_student_owning):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to view this submission."
+        )
+
+    db_submission = db.query(models.Submission).filter(
+        models.Submission.assignment_id == assignment_id,
+        models.Submission.student_id == student_id
+    ).first()
+
+    if not db_submission:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
+
+    return db_submission
+
+@router.post("/{submission_id}/report-sharing")
+def report_sharing(
+    submission_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(dependencies.get_current_user)
+):
+    """
+    Report that a submission has been shared inappropriately.
+    - Only teachers and admins can report sharing.
+    """
+    db_submission = db.query(models.Submission).filter(models.Submission.id == submission_id).first()
+    if not db_submission:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
+
+    assignment = db_submission.assignment
+    is_admin = current_user.role == UserRole.admin
+    is_teacher_of_class = (current_user.role == UserRole.teacher and assignment.owner_class in current_user.teaching_classes)
+
+    if not (is_admin or is_teacher_of_class):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to report sharing for this submission."
+        )
+
+    # Mark submission as shared
+    db_submission.is_shared = True
+    db.commit()
+
+    return {"message": "Submission marked as shared. Student will be notified."}

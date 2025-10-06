@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from ..database import Base
@@ -11,6 +11,16 @@ class Assignment(Base):
     description = Column(Text, nullable=True)
     due_date = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    # Google Drive integration
+    has_google_drive_file = Column(Boolean, default=False)
+    google_drive_file_id = Column(String, nullable=True)
+    google_drive_file_name = Column(String, nullable=True)
+    google_drive_file_url = Column(String, nullable=True)
+    
+    # Security settings
+    allow_late_submissions = Column(Boolean, default=True)
+    max_attempts = Column(Integer, default=1)  # How many times student can submit
 
     # Foreign Key to link to the class
     class_id = Column(Integer, ForeignKey("classes.id"), nullable=False)
