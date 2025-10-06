@@ -20,6 +20,7 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     role = Column(SQLAlchemyEnum(UserRole), nullable=False, default=UserRole.student)
+    google_credentials = Column(String, nullable=True)  # Store Google OAuth credentials as JSON
 
     teaching_classes = relationship(
         "Class",
