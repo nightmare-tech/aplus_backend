@@ -32,5 +32,6 @@ class User(Base):
         back_populates="students"
     )    
     assignments = relationship("Assignment", back_populates="author")
-    submissions = relationship("Submission", back_populates="student")
+    submissions = relationship("Submission", back_populates="student", foreign_keys="Submission.student_id")
+    graded_submissions = relationship("Submission", back_populates="grader", foreign_keys="Submission.graded_by")
     # announcements = relationship("Announcement", back_populates="author")  # Commented out - table doesn't exist
