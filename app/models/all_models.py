@@ -2,3 +2,4 @@ from .user_model import User
 from .class_model import Class
 from .assignment_model import Assignment
 from .submission_model import Submission
+from .announcement_model import Announcement

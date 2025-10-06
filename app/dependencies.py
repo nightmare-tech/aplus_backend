@@ -17,6 +17,8 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     )
     try:
         payload = auth_service.verify_access_token(token)
+        if payload is None:
+            raise credentials_exception
         email: str = payload.get("sub")
         if email is None:
             raise credentials_exception

@@ -21,4 +21,4 @@ class AssignmentOut(AssignmentBase):
     author: UserOut # Display the full author object
 
     class Config:
-        orm_mode = True 
+        from_attributes = True 

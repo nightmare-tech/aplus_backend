@@ -18,4 +18,4 @@ class SubmissionOut(SubmissionBase):
     student: UserOut # Show the student who submitted it
 
     class Config:
-        orm_mode = True
+        from_attributes = True

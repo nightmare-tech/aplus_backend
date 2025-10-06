@@ -40,3 +40,4 @@ class Class(Base):
         back_populates="enrolled_classes"
     )
     assignments = relationship("Assignment", back_populates="owner_class")
+    announcements = relationship("Announcement", back_populates="owner_class")

@@ -1,27 +1,35 @@
 from pydantic import BaseModel, EmailStr
-from app.models.user_model import UserRole
+from ..models.user_model import UserRole
+from typing import Optional
 
 class UserBase(BaseModel):
     email: EmailStr
     first_name: str
     last_name: str
-
-
+    role: UserRole # Added role here to be available for creation
+    student_id: Optional[str] = None
+    phone_number: Optional[str] = None
+    
 class UserCreate(UserBase):
     password: str
 
 class UserOut(UserBase):
     id: int
-    role: UserRole
 
     class Config:
-        # This tells Pydantic to read the data even if it is not a dict,
-        # but an ORM model (or any other arbitrary object with attributes).
-        orm_mode = True
+        from_attributes = True
 
+# Schema for updating user
+class UserUpdate(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    phone_number: Optional[str] = None
+    student_id: Optional[str] = None
+    role: Optional[UserRole] = None
+
+# Schema for login
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
-
-class UserCreate(UserBase):
-    role: UserRole
+    

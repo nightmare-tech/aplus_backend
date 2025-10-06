@@ -15,8 +15,8 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     first_name = Column(String, nullable=False)
     last_name = Column(String, nullable=False)
-    phone_number = Column(String, unique=True, index=True, nullable=False)
-    student_id = Column(String, unique=True, index=True, nullable=False)
+    phone_number = Column(String, unique=True, index=True, nullable=True)
+    student_id = Column(String, unique=True, index=True, nullable=True)
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     role = Column(SQLAlchemyEnum(UserRole), nullable=False, default=UserRole.student)
@@ -33,3 +33,4 @@ class User(Base):
     )    
     assignments = relationship("Assignment", back_populates="author")
     submissions = relationship("Submission", back_populates="student")
+    # announcements = relationship("Announcement", back_populates="author")  # Commented out - table doesn't exist
